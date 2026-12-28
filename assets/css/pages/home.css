@@ -103,43 +103,59 @@
    d'origine (téléphone, panneau, captures d'écran). La largeur de chaque
    case est proportionnelle au format : toutes les images ont donc la même
    hauteur, et aucune n'est rognée. */
+/* Quatre cartes égales, deux par rangée. Dans chaque cadre, la hauteur des
+   images se déduit de --ratio (somme des largeurs ÷ hauteur) : elles tiennent
+   toujours entières, sans être rognées. */
 .home-hero__proofs {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
   list-style: none;
   padding-block: 0 clamp(1.75rem, 3vw, 2.5rem);
 }
-.home-hero__proofs li { flex: var(--ratio) 1 0; min-width: 0; }
-.proof--belavi    { --ratio: 0.5; }     /* 600 × 1200 */
-.proof--frega     { --ratio: 0.7532; }  /* 760 × 1009 */
+.proof--belavi    { --ratio: 2.1; --trou: 1.125rem; }    /* 600 × 1200 + 1440 × 900 */
+.proof--frega     { --ratio: 1.507; --trou: 1.125rem; }  /* 760 × 1009 + 1200 × 1594 */
 .proof--jardin    { --ratio: 1.7778; }  /* 1200 × 675 */
 .proof--portfolio { --ratio: 1.9819; }  /* 1092 × 551 */
 .hero-proof { display: block; color: inherit; }
+.hero-proof__stage {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.125rem;
+  aspect-ratio: 16 / 9.4;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(75% 90% at 50% 0%, color-mix(in srgb, var(--cobalt) 20%, transparent), transparent 75%),
+    var(--white);
+  transition: border-color 0.35s;
+}
+.hero-proof:hover .hero-proof__stage { border-color: var(--cobalt); }
 .hero-proof img {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: var(--ratio);
-  object-fit: cover;
+  width: auto;
+  height: min(100cqh, (100cqw - var(--trou, 0px)) / var(--ratio));
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: 10px;
   transition: transform 0.4s var(--ease-out);
   /* Elles montent en place une fois, sans jamais être masquées */
   animation: proof-rise 0.9s 0.1s var(--ease-out) both;
 }
 /* Le livret Belavi se présente comme un téléphone */
-.proof--belavi img { border: 3px solid #1B2040; border-radius: 16px; }
+.proof--belavi img:first-child { border: 3px solid #1B2040; border-radius: 16px; }
 .home-hero__proofs li:nth-child(2) img { animation-delay: 0.2s; }
 .home-hero__proofs li:nth-child(3) img { animation-delay: 0.3s; }
 .home-hero__proofs li:nth-child(4) img { animation-delay: 0.4s; }
 @keyframes proof-rise { from { transform: translateY(24px); } }
 .hero-proof:hover img { transform: translateY(-4px); }
-.hero-proof__txt { display: block; padding-top: 0.75rem; }
+.hero-proof__txt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; padding-top: 0.875rem; }
 .hero-proof__txt strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--encre);
@@ -159,7 +175,10 @@
     padding: 0.75rem 0;
     border-top: 1px solid var(--line);
   }
-  .hero-proof img, .proof--belavi img {
+  /* Une seule image par vignette, sans le grand cadre */
+  .hero-proof__stage { display: contents; }
+  .hero-proof__stage img + img { display: none; }
+  .hero-proof img, .proof--belavi img:first-child {
     width: 112px;
     height: 84px;
     aspect-ratio: auto;
@@ -169,7 +188,8 @@
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
   }
-  .hero-proof__txt { padding-top: 0; }
+  .hero-proof__txt { display: block; padding-top: 0; }
+  .hero-proof__txt strong { font-size: 1.25rem; }
   .hero-proof:hover img { transform: none; }
 }
 @media (max-width: 540px) {
