@@ -25,12 +25,12 @@
 
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/design-system.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/pages/inner.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/theme-nuit.css?v=20261121h" id="theme-nuit">
-  <link rel="stylesheet" href="assets/css/theme-clair.css?v=20261121h">
-  <script src="assets/js/theme.js?v=20261121h"></script>
+  <link rel="stylesheet" href="assets/css/design-system.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/pages/inner.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/theme-nuit.css?v=20261228a" id="theme-nuit">
+  <link rel="stylesheet" href="assets/css/theme-clair.css?v=20261228a">
+  <script src="assets/js/theme.js?v=20261228a"></script>
   <noscript><style>
     .header { position: relative; height: auto; background: var(--nuit); }
     .header__inner { flex-wrap: wrap; padding-block: 1rem; height: auto; }
@@ -91,14 +91,20 @@
       <h1>Quatre leviers pour faire <span class="grad">avancer votre projet</span>.</h1>
       <p class="lead">Chaque mission part du même principe&nbsp;: un périmètre écrit, des livrables nommés, une date. Vous savez ce que vous recevez avant qu'on commence.</p>
 
-      <div class="jump">
-        <a href="#strategie">01 · Stratégie de marque</a>
-        <a href="#communication">02 · Communication</a>
-        <a href="#presence">03 · Sites &amp; plateformes web</a>
-        <a href="#ia">04 · IA &amp; automatisation</a>
-      </div>
     </div>
   </section>
+
+  <!-- Barre des offres : reste sous l'en-tête pendant la lecture (CSS seul) ;
+       main.js y signale l'offre affichée. -->
+  <nav class="barre-offres" aria-label="Offres et tarifs">
+    <div class="container">
+      <a href="#strategie">Marque</a>
+      <a href="#communication">Contenus</a>
+      <a href="#presence">Sites</a>
+      <a href="#ia">IA</a>
+      <a href="#tarifs">Tarifs</a>
+    </div>
+  </nav>
 
   <!-- ══════════════════════════ 01 STRATÉGIE ══════════════════════════ -->
   <section class="offer offer2" id="strategie">
@@ -465,7 +471,7 @@
       </div>
 
       <div class="u-center tarifs__action">
-        <a href="contact.html" class="btn btn--primary">Parlons de votre projet <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a href="index.html#composer" class="btn btn--primary">Composer mon projet <span class="btn__arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -575,6 +581,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=20261121h" defer></script>
+<script src="assets/js/main.js?v=20261228a" defer></script>
 </body>
 </html>

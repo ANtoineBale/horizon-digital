@@ -1,6 +1,6 @@
 /* ============================================================
    pages/home.css — Studio Balesi · Accueil
-   Héros · Méthode
+   Héros · Repère · Offres · Composeur · Méthode
    ============================================================ */
 
 /* ============================================================
@@ -261,3 +261,163 @@
   .offre__prix { grid-column: 1; grid-row: auto; text-align: left; margin-top: 0.25rem; }
   .offre__prix strong { display: inline; }
 }
+
+/* ============================================================
+   LE REPÈRE — le cercle du logo, en grand, à droite du héros
+   Quatre crans, un par offre. Le point rejoint le cran de l'offre
+   survolée ou atteinte au clavier ; au repos il est sur la spécialité.
+   ============================================================ */
+@property --repere { syntax: '<angle>'; inherits: true; initial-value: 50deg; }
+.home-hero__top { position: relative; }
+.home-hero__top > :not(.repere) { position: relative; z-index: 1; }
+.repere { display: none; }
+@media (min-width: 1100px) {
+  .repere {
+    --r: 260px;
+    --repere: 50deg;
+    display: block;
+    position: absolute;
+    /* Seul le haut du cercle se voit : il s'efface avant les boutons */
+    right: calc(var(--gutter) + 205px - var(--r));
+    top: 1.5rem;
+    width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+    pointer-events: none;
+    transition: --repere 0.8s var(--ease-out);
+    animation: repere-arrive 1.5s 0.2s var(--ease-out) backwards;
+  }
+  .repere::before, .repere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid color-mix(in srgb, var(--cobalt) 48%, transparent);
+    border-radius: 50%;
+    -webkit-mask-image: linear-gradient(#000 80px, transparent 150px);
+            mask-image: linear-gradient(#000 80px, transparent 150px);
+  }
+  .repere::after { inset: 30px; border: 1px dashed color-mix(in srgb, var(--cobalt) 34%, transparent); }
+  .repere i, .repere b {
+    position: absolute;
+    left: 50%; top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--r) * -1));
+  }
+  .repere i { width: 9px; height: 9px; background: var(--givre); border: 1.5px solid var(--cobalt); }
+  .repere i:nth-child(1) { --a: -50deg; }
+  .repere i:nth-child(2) { --a: -17deg; }
+  .repere i:nth-child(3) { --a: 17deg; }
+  .repere i:nth-child(4) { --a: 50deg; }
+  .repere b {
+    --a: var(--repere);
+    width: 24px; height: 24px;
+    background: var(--ciel);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--ciel) 16%, transparent), 0 0 44px 6px color-mix(in srgb, var(--ciel) 55%, transparent);
+  }
+  .home-hero:has(li:nth-child(1) > .offre:is(:hover, :focus-visible)) .repere { --repere: -50deg; }
+  .home-hero:has(li:nth-child(2) > .offre:is(:hover, :focus-visible)) .repere { --repere: -17deg; }
+  .home-hero:has(li:nth-child(3) > .offre:is(:hover, :focus-visible)) .repere { --repere: 17deg; }
+}
+/* Grands écrans : le titre s'allonge, le cercle s'écarte dans la marge */
+@media (min-width: 1500px) { .repere { right: calc(var(--gutter) + 95px - var(--r)); } }
+@keyframes repere-arrive { from { --repere: -50deg; } }
+
+/* ============================================================
+   COMPOSEUR — les besoins à gauche, le bilan à droite
+   ============================================================ */
+.composer { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.composer__choix { display: grid; gap: 0.625rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.choix {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, transform 0.3s var(--ease-out);
+}
+.choix:hover { border-color: var(--cobalt); transform: translateX(4px); }
+.choix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choix:has(input:checked) { border-color: var(--cobalt); background: color-mix(in srgb, var(--cobalt) 11%, var(--givre)); }
+.choix:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.choix__coche {
+  display: grid;
+  place-items: center;
+  width: 28px; height: 28px;
+  border: 1.5px solid color-mix(in srgb, var(--ardoise) 75%, transparent);
+  border-radius: 50%;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.choix__coche::after {
+  content: '';
+  width: 12px; height: 6px;
+  margin-top: -3px;
+  border: solid var(--givre);
+  border-width: 0 0 2.5px 2.5px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.3s var(--ease-out);
+}
+.choix input:checked + .choix__coche { background: var(--cobalt); border-color: var(--cobalt); }
+.choix input:checked + .choix__coche::after { transform: rotate(-45deg) scale(1); }
+.choix__txt strong { display: block; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: var(--encre); }
+.choix__txt small { display: block; margin-top: 0.2rem; font-size: var(--fs-xs); line-height: 1.45; color: var(--ardoise); }
+.choix__prix { font-size: var(--fs-sm); font-weight: 600; color: var(--encre); white-space: nowrap; }
+
+.composer__bilan {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cobalt) 16%, var(--givre)), color-mix(in srgb, var(--cobalt) 4%, var(--givre)));
+  border: 1px solid color-mix(in srgb, var(--cobalt) 32%, transparent);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+/* Le cercle se remplit d'un sixième par besoin coché */
+.composer__cercle { position: absolute; right: -46px; top: -46px; width: 190px; height: 190px; transform: rotate(120deg); pointer-events: none; }
+.composer__cercle circle { fill: none; stroke: color-mix(in srgb, var(--cobalt) 16%, transparent); stroke-width: 11; }
+.composer__cercle .composer__arc { stroke: var(--cobalt); stroke-dasharray: 0 6; transition: stroke-dasharray 0.7s var(--ease-out); }
+.composer__bilan > div { position: relative; min-height: 6.75rem; padding-right: 5.5rem; }
+.composer__label { font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cobalt); }
+.composer__total { margin-top: 0.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; color: var(--encre); }
+.composer__total.is-prix { font-size: clamp(2.25rem, 4vw, 3.25rem); }
+.composer__total.is-maj { animation: total-maj 0.45s var(--ease-out); }
+@keyframes total-maj { from { transform: translateY(0.35em); } }
+.composer__acompte { margin-top: 0.5rem; font-size: var(--fs-sm); color: var(--ardoise); }
+.composer__liste { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; padding: 1rem 0 0; list-style: none; border-top: 1px solid var(--line-2); font-size: var(--fs-sm); font-weight: 600; color: var(--encre); }
+.composer__liste li::before { content: '+ '; color: var(--cobalt); }
+.composer__liste[hidden] { display: none; }
+.composer__note { font-size: var(--fs-xs); line-height: 1.5; color: var(--ardoise); }
+@media (max-width: 900px) {
+  .composer { grid-template-columns: minmax(0, 1fr); }
+  .composer__bilan { position: relative; top: auto; }
+}
+@media (max-width: 540px) {
+  .choix { grid-template-columns: 28px minmax(0, 1fr); gap: 0.25rem 0.875rem; padding: 0.875rem 1rem; }
+  .choix__prix { grid-column: 2; }
+  .choix:hover { transform: none; }
+}
+
+/* ============================================================
+   EFFETS LIÉS AU DÉFILEMENT — navigateurs qui savent les faire
+   Ils suivent le geste du visiteur : rien ne bouge tout seul, et rien
+   n'est masqué. Ailleurs, l'état final est affiché.
+   ============================================================ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Le téléphone Belavi arrive de biais et se redresse */
+    @media (min-width: 941px) {
+      #belavi .belavi-phone-shell { animation: telephone linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
+    }
+    /* La ligne de la méthode avance avec la lecture */
+    .steps { view-timeline: --methode; }
+    .steps::after { animation: ligne-x linear both; animation-timeline: --methode; animation-range: cover 12% cover 52%; }
+    @media (max-width: 540px) { .steps::after { animation-name: ligne-y; } }
+  }
+}
+@keyframes telephone { from { transform: perspective(1300px) rotateY(-24deg) rotateX(9deg) translateY(50px); } }
+@keyframes ligne-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ligne-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }

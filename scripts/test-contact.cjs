@@ -58,6 +58,9 @@ function fixture(search = '') {
     assert.notEqual(fixture('?projet=' + query).nodes.get('need').value, '');
   }
   assert.equal(fixture('?projet=%3Cscript%3E').nodes.get('need').value, '');
+  // Plusieurs offres : la liste reste neutre, c'est le rappel qui les énumère.
+  assert.equal(fixture('?projet=marque&projet=site').nodes.get('need').value, '');
+  assert.notEqual(fixture('?projet=marque&projet=inconnu').nodes.get('need').value, '');
 
   const ok = fixture(); ok.valid();
   let resolve;

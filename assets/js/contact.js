@@ -19,8 +19,11 @@
     ['automatisation', { value: 'IA et automatisation', titre: 'IA & automatisation', prix: 'à partir de 600 €', delai: '1 à 3 semaines' }],
     ['diagnostic', { value: 'Diagnostic IA — 390 €', titre: 'Diagnostic IA', prix: '390 €', delai: 'prix fixe', note: 'Je vous confirme sous 48 h ouvrées la date et les modalités, avant tout paiement.' }],
   ]);
-  const depuisUrl = offres.get(new URLSearchParams(window.location.search).get('projet'));
-  if (need && !need.value && depuisUrl) need.value = depuisUrl.value;
+  // ?projet=site, ou plusieurs (?projet=marque&projet=site) depuis le composeur de l'accueil.
+  const demandes = [...new Set(new URLSearchParams(window.location.search).getAll('projet'))]
+    .filter((cle) => offres.has(cle)).map((cle) => offres.get(cle));
+  let composition = demandes.length > 1 ? demandes : [];
+  if (need && !need.value && demandes.length === 1) need.value = demandes[0].value;
 
   /* --- Rappel de l'offre choisie, au-dessus du formulaire ---
      Construit en texte seul (textContent), à partir de la liste ci-dessus. */
@@ -35,6 +38,17 @@
   };
   const afficherOffre = () => {
     if (!rappel || !need) return;
+    const champ = document.getElementById('composition');
+    if (champ) champ.value = composition.map((o) => `${o.titre} (${o.prix})`).join(' + ');
+    if (composition.length) {
+      rappel.textContent = '';
+      rappel.hidden = false;
+      if (sujet) sujet.value = `Demande — ${composition.map((o) => o.titre).join(' + ')} — site Studio Balesi`;
+      rappel.append(ligne('p', 'offre-choisie__label', 'Votre projet'));
+      composition.forEach((o) => rappel.append(ligne('p', 'offre-choisie__prix', `${o.titre} · ${o.prix}`)));
+      rappel.append(ligne('p', 'offre-choisie__note', 'Ce n’est pas une commande ferme : je vous réponds sous 48 h ouvrées avec une proposition écrite.'));
+      return;
+    }
     const offre = [...offres.values()].find((o) => o.value === need.value);
     rappel.textContent = '';
     rappel.hidden = !offre;
@@ -47,7 +61,8 @@
       ligne('p', 'offre-choisie__note', offre.note || 'Ce n’est pas une commande ferme : je vous réponds sous 48 h ouvrées avec une proposition écrite.'),
     );
   };
-  if (need) need.addEventListener('change', afficherOffre);
+  // Choisir un besoin dans la liste remplace la composition venue de l'accueil.
+  if (need) need.addEventListener('change', () => { composition = []; afficherOffre(); });
   afficherOffre();
 
   const status = document.getElementById('form-status');

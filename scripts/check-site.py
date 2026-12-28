@@ -58,8 +58,26 @@ for name, page in pages.items():
             issues.append(f'{name}: missing fragment {link}')
     for data in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.path.read_text(encoding='utf-8'), re.S):
         json.loads(data)
+# Les prix sont écrits à plusieurs endroits : ils doivent tous dire la même chose.
+PRIX = {'marque': '1500', 'contenus': '900', 'site': '1200', 'diagnostic': '390', 'automatisation': '600'}
+
+
+def text(name):
+    raw = (ROOT / name).read_text(encoding='utf-8').replace('&nbsp;', ' ')
+    return re.sub(r'(?<=\d)[ \u00a0\u202f](?=\d{3})', '', raw).replace('\u00a0', ' ')
+
+
+for key, price in PRIX.items():
+    if f'value="{key}"' not in text('index.html') or not re.search(rf'value="{key}"[^>]*data-prix="{price}"', text('index.html')):
+        issues.append(f'index.html: composer price for {key} is not {price}')
+    if not re.search(rf"\['{key}', \{{[^}}]*prix: '[^']*\b{price} €'", text('assets/js/contact.js')):
+        issues.append(f'contact.js: price for {key} is not {price}')
+for name in ('index.html', 'expertises.html'):
+    shown = set(re.findall(r'(\d+) €', re.sub(r'<[^>]+>', '', text(name))))
+    if shown != set(PRIX.values()):
+        issues.append(f'{name}: displayed prices {sorted(shown)} differ from {sorted(PRIX.values())}')
 if len(versions) != 1 or '' in versions:
     issues.append(f'Inconsistent asset versions: {versions}')
 if issues:
     raise SystemExit('\n'.join(issues))
-print(f'{len(pages)} pages: headings, ids, local targets/fragments, images, iframe, native validation, JSON-LD and cache versions OK.')
+print(f'{len(pages)} pages: headings, ids, local targets/fragments, images, iframe, native validation, JSON-LD, prices and cache versions OK.')

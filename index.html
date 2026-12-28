@@ -25,12 +25,12 @@
 
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/design-system.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261121h">
-  <link rel="stylesheet" href="assets/css/theme-nuit.css?v=20261121h" id="theme-nuit">
-  <link rel="stylesheet" href="assets/css/theme-clair.css?v=20261121h">
-  <script src="assets/js/theme.js?v=20261121h"></script>
+  <link rel="stylesheet" href="assets/css/design-system.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/theme-nuit.css?v=20261228a" id="theme-nuit">
+  <link rel="stylesheet" href="assets/css/theme-clair.css?v=20261228a">
+  <script src="assets/js/theme.js?v=20261228a"></script>
 
   <script type="application/ld+json">
   {
@@ -112,6 +112,8 @@
   <section class="home-hero">
 
     <div class="container home-hero__top">
+      <!-- Le cercle du logo, en grand : son point va se placer sur l'offre survolée (CSS seul, décoratif) -->
+      <div class="repere" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
       <span class="eyebrow">Marque · Sites web · Contenus · IA</span>
 
       <h1>De l’idée à la mise en ligne. <span class="grad">Un seul interlocuteur.</span></h1>
@@ -124,7 +126,7 @@
             Parlons de votre projet
             <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
-          <a href="expertises.html#tarifs" class="btn btn--ghost">Voir les tarifs</a>
+          <a href="#composer" class="btn btn--ghost">Composer mon projet</a>
           <p class="home-hero__note">Premier échange gratuit de 30 minutes · Réponse sous 48 h ouvrées</p>
         </div>
       </div>
@@ -216,10 +218,80 @@
     </div>
   </section>
 
+  <!-- ══════════════════════════ COMPOSEUR ══════════════════════════
+       Un vrai formulaire : sans JavaScript, il envoie déjà la sélection à la
+       page Contact. main.js ajoute le total. Aucune donnée n'est envoyée ici. -->
+  <section class="section section--paper" id="composer">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Votre projet, votre prix</span>
+        <h2>Composez votre projet.</h2>
+        <p class="lead">Cochez ce dont vous avez besoin. Le prix de départ se calcule sous vos yeux, sans laisser votre e-mail.</p>
+      </div>
+
+      <form class="composer" action="contact.html" method="get" data-composer>
+        <fieldset class="composer__choix">
+          <legend class="sr-only">Ce dont vous avez besoin</legend>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="marque" data-nom="Stratégie de marque" data-prix="1500">
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Une marque</strong><small>Positionnement, nom, logo, charte · 3 à 5 semaines</small></span>
+              <span class="choix__prix">dès 1 500 €</span>
+            </label>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="contenus" data-nom="Communication &amp; contenu" data-prix="900">
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Des contenus réguliers</strong><small>Ligne éditoriale, calendrier, premier mois · 2 à 4 semaines</small></span>
+              <span class="choix__prix">dès 900 €</span>
+            </label>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="site" data-nom="Site vitrine" data-prix="1200">
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Un site vitrine</strong><small>3 à 5 pages, mis en ligne · 4 à 8 semaines</small></span>
+              <span class="choix__prix">dès 1 200 €</span>
+            </label>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="plateforme" data-nom="Plateforme web">
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Une plateforme web</strong><small>Espace client, outil métier, SaaS · délai après cadrage</small></span>
+              <span class="choix__prix">sur devis</span>
+            </label>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="diagnostic" data-nom="Diagnostic IA" data-prix="390" data-fixe>
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Savoir quoi automatiser</strong><small>Diagnostic de vos tâches répétitives</small></span>
+              <span class="choix__prix">390 €</span>
+            </label>
+            <label class="choix">
+              <input type="checkbox" name="projet" value="automatisation" data-nom="Automatisation" data-prix="600">
+              <span class="choix__coche" aria-hidden="true"></span>
+              <span class="choix__txt"><strong>Une première automatisation</strong><small>Tri des demandes, devis, relances · 1 à 3 semaines</small></span>
+              <span class="choix__prix">dès 600 €</span>
+            </label>
+        </fieldset>
+
+        <div class="composer__bilan">
+          <svg class="composer__cercle" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" pathLength="6"/>
+            <circle class="composer__arc" cx="60" cy="60" r="50" pathLength="6"/>
+          </svg>
+          <div role="status">
+            <p class="composer__label" data-label>Votre sélection</p>
+            <p class="composer__total" data-total>Tout commence par un échange</p>
+            <p class="composer__acompte" data-acompte hidden></p>
+          </div>
+          <ul class="composer__liste" data-liste hidden></ul>
+          <button type="submit" class="btn btn--primary"><span data-envoi>Demander une proposition</span> <span class="btn__arrow" aria-hidden="true">→</span></button>
+          <p class="composer__note">Prix de départ, sans engagement&nbsp;: vous recevez une proposition écrite avant toute commande. TVA non applicable, art. 293 B du CGI.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <!-- ══════════════════════════ BELAVI ══════════════════════════
        Le vrai livret se charge dans le téléphone : d'office sur ordinateur,
        au toucher sur mobile. Sans JavaScript, la capture et le lien restent. -->
-  <section class="section section--paper" id="belavi">
+  <section class="section" id="belavi">
     <div class="container belavi-feature">
       <div>
         <span class="eyebrow">Un produit que j’ai créé</span>
@@ -250,36 +322,44 @@
         <p class="lead">Trois exemples concrets de ce que je mets en place, avec un gain que l'on mesure ensemble.</p>
       </div>
 
-      <figure class="flow" data-flow>
-        <ol class="flow__track">
-          <li class="flow__node"><span aria-hidden="true">1</span>Une demande arrive</li>
-          <li class="flow__node"><span aria-hidden="true">2</span>Elle est triée et qualifiée</li>
-          <li class="flow__node"><span aria-hidden="true">3</span>La réponse ou le devis est préparé</li>
-          <li class="flow__node"><span aria-hidden="true">4</span>Vous validez</li>
-        </ol>
-        <figcaption>
-          <span>Schéma de principe. Chaque automatisation est définie avec vous.</span>
-        </figcaption>
-      </figure>
-
-      <div class="grid grid--3">
-        <article class="card expertise-card expertise-card--ai">
-          <span class="card__num">Cas 01</span>
-          <h3>Production de contenu</h3>
-          <p>Une ligne éditoriale et des modèles de prompts calibrés sur votre ton de voix&nbsp;: vous préparez vos publications bien plus vite, sans perdre votre voix.</p>
-        </article>
-
-        <article class="card expertise-card expertise-card--ai">
-          <span class="card__num">Cas 02</span>
-          <h3>Traitement des demandes</h3>
-          <p>Vos formulaires, e-mails et messages entrants sont triés, qualifiés et routés automatiquement. Vous ne traitez plus que ce qui mérite votre attention.</p>
-        </article>
-
-        <article class="card expertise-card expertise-card--ai">
-          <span class="card__num">Cas 03</span>
-          <h3>Devis &amp; relances</h3>
-          <p>Simulateurs, modèles de devis et séquences de relance automatisés — comme le simulateur tarifaire que j'ai codé pour Le Jardin du Repos.</p>
-        </article>
+      <div class="flow" data-cas>
+        <div class="cas" id="cas-1">
+          <div class="cas__txt">
+            <h3>Production de contenu</h3>
+            <p>Une ligne éditoriale et des modèles de prompts calibrés sur votre ton de voix&nbsp;: vous préparez vos publications bien plus vite, sans perdre votre voix.</p>
+          </div>
+          <ol class="flow__track">
+            <li class="flow__node"><span aria-hidden="true">1</span>Vous donnez un sujet</li>
+            <li class="flow__node"><span aria-hidden="true">2</span>Un brouillon est rédigé à votre ton</li>
+            <li class="flow__node"><span aria-hidden="true">3</span>Il est décliné par format</li>
+            <li class="flow__node"><span aria-hidden="true">4</span>Vous relisez et publiez</li>
+          </ol>
+        </div>
+        <div class="cas" id="cas-2">
+          <div class="cas__txt">
+            <h3>Traitement des demandes</h3>
+            <p>Vos formulaires, e-mails et messages entrants sont triés, qualifiés et routés automatiquement. Vous ne traitez plus que ce qui mérite votre attention.</p>
+          </div>
+          <ol class="flow__track">
+            <li class="flow__node"><span aria-hidden="true">1</span>Une demande arrive</li>
+            <li class="flow__node"><span aria-hidden="true">2</span>Elle est triée et qualifiée</li>
+            <li class="flow__node"><span aria-hidden="true">3</span>La réponse est préparée</li>
+            <li class="flow__node"><span aria-hidden="true">4</span>Vous validez</li>
+          </ol>
+        </div>
+        <div class="cas" id="cas-3">
+          <div class="cas__txt">
+            <h3>Devis &amp; relances</h3>
+            <p>Simulateurs, modèles de devis et séquences de relance automatisés — comme le simulateur tarifaire que j'ai codé pour Le Jardin du Repos.</p>
+          </div>
+          <ol class="flow__track">
+            <li class="flow__node"><span aria-hidden="true">1</span>Un client décrit son besoin</li>
+            <li class="flow__node"><span aria-hidden="true">2</span>Le prix est calculé</li>
+            <li class="flow__node"><span aria-hidden="true">3</span>Le devis est préparé</li>
+            <li class="flow__node"><span aria-hidden="true">4</span>Vous validez, la relance suit</li>
+          </ol>
+        </div>
+        <p class="flow__legende">Schémas de principe. Chaque automatisation est définie avec vous.</p>
       </div>
 
     </div>
@@ -470,6 +550,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=20261121h" defer></script>
+<script src="assets/js/main.js?v=20261228a" defer></script>
 </body>
 </html>

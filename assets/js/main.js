@@ -1,6 +1,6 @@
 /* ============================================================
    main.js — Studio Balesi
-   Header · Navigation · Année · Méthode
+   Header · Navigation · Méthode · Belavi · Cas IA · Composeur · Barres
    ============================================================ */
 
 
@@ -192,19 +192,154 @@
 })();
 
 /* ============================================================
-   8. SCHÉMA D'AUTOMATISATION — l'impulsion parcourt les quatre étapes
-   une seule fois, quand le schéma entre dans la fenêtre (4,7 s, pas de
-   boucle). Rien ne démarre en mouvement réduit.
+   8. CAS D'USAGE IA — trois déroulés en onglets
+   Sans ce script, les trois cas sont affichés l'un sous l'autre.
+   L'impulsion parcourt le déroulé une seule fois, à l'arrivée dans la
+   fenêtre puis à chaque changement d'onglet. Rien en mouvement réduit.
    ============================================================ */
 (() => {
-  const flow = document.querySelector('[data-flow]');
-  if (!flow) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!('IntersectionObserver' in window)) return;
+  const box = document.querySelector('[data-cas]');
+  if (!box) return;
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cas = [...box.querySelectorAll('.cas')];
+  const barre = document.createElement('div');
+  barre.className = 'onglets';
+  barre.setAttribute('role', 'tablist');
+  barre.setAttribute('aria-label', 'Cas d’usage');
+
+  const jouer = (panneau) => {
+    if (calme) return;
+    cas.forEach((c) => c.classList.remove('is-running'));
+    void panneau.offsetWidth; // relance la lecture depuis le début
+    panneau.classList.add('is-running');
+  };
+  const onglets = cas.map((panneau, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'onglet';
+    b.id = `onglet-${i + 1}`;
+    b.textContent = panneau.querySelector('h3').textContent;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', panneau.id);
+    panneau.setAttribute('role', 'tabpanel');
+    panneau.setAttribute('aria-labelledby', b.id);
+    barre.append(b);
+    return b;
+  });
+  const choisir = (n, focus) => {
+    onglets.forEach((b, i) => {
+      b.setAttribute('aria-selected', String(i === n));
+      b.tabIndex = i === n ? 0 : -1;
+      cas[i].hidden = i !== n;
+    });
+    if (focus) onglets[n].focus();
+  };
+  onglets.forEach((b, i) => {
+    b.addEventListener('click', () => { choisir(i); jouer(cas[i]); });
+    b.addEventListener('keydown', (e) => {
+      const vers = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: cas.length - 1 }[e.key];
+      if (vers === undefined) return;
+      e.preventDefault();
+      const n = (vers + cas.length) % cas.length;
+      choisir(n, true);
+      jouer(cas[n]);
+    });
+  });
+  box.prepend(barre);
+  box.classList.add('is-tabs');
+  choisir(0);
+
+  if (calme || !('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver((entries) => {
     if (!entries[0].isIntersecting) return;
-    flow.classList.add('is-running');
+    jouer(cas.find((c) => !c.hidden));
     observer.disconnect();
   }, { threshold: 0.6 });
-  observer.observe(flow);
+  observer.observe(box);
+})();
+
+/* ============================================================
+   9. COMPOSEUR DE PROJET (accueil) — total des prix de départ
+   Les prix viennent des attributs data-prix du HTML. Rien n'est envoyé
+   ni enregistré : le bouton ouvre la page Contact avec la sélection.
+   ============================================================ */
+(() => {
+  const form = document.querySelector('[data-composer]');
+  if (!form) return;
+  const q = (nom) => form.querySelector(`[data-${nom}]`);
+  const label = q('label'), total = q('total'), acompte = q('acompte'), liste = q('liste');
+  const arc = form.querySelector('.composer__arc');
+  const euros = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, '\u00A0')}\u00A0€`;
+
+  const calculer = () => {
+    const choix = [...form.querySelectorAll('input:checked')];
+    const chiffres = choix.filter((c) => c.dataset.prix);
+    const somme = chiffres.reduce((s, c) => s + Number(c.dataset.prix), 0);
+    const devis = choix.length > chiffres.length;
+    const fixe = choix.length > 0 && choix.every((c) => 'fixe' in c.dataset);
+
+    label.textContent = !choix.length ? 'Votre sélection' : fixe ? 'Prix fixe' : somme ? 'À partir de' : 'Votre projet';
+    const texte = !choix.length ? 'Tout commence par un échange'
+      : somme ? euros(somme) + (devis ? ' + devis' : '') : 'Sur devis';
+    if (texte !== total.textContent) {
+      total.textContent = texte;
+      total.classList.remove('is-maj');
+      void total.offsetWidth;
+      total.classList.add('is-maj');
+    }
+    total.classList.toggle('is-prix', somme > 0);
+    acompte.hidden = !somme;
+    acompte.textContent = somme ? `dont 30\u00A0% à la commande\u00A0: ${euros(Math.round(somme * 0.3))}` : '';
+    liste.hidden = !choix.length;
+    liste.textContent = '';
+    choix.forEach((c) => {
+      const li = document.createElement('li');
+      li.textContent = c.dataset.nom;
+      liste.append(li);
+    });
+    arc.style.strokeDasharray = `${choix.length} 6`;
+    form.classList.toggle('a-choisi', choix.length > 0);
+  };
+  form.addEventListener('change', calculer);
+  // Au retour arrière, le navigateur peut avoir rétabli les cases cochées.
+  window.addEventListener('pageshow', calculer);
+  calculer();
+})();
+
+/* ============================================================
+   10. BARRE DES OFFRES (Expertises) — signale l'offre affichée
+   ============================================================ */
+(() => {
+  const barre = document.querySelector('.barre-offres');
+  if (!barre || !('IntersectionObserver' in window)) return;
+  const liens = [...barre.querySelectorAll('a')];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const lien = liens.find((l) => l.hash === `#${entry.target.id}`);
+      if (entry.isIntersecting) lien.setAttribute('aria-current', 'true');
+      else lien.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-40% 0px -59% 0px' });
+  liens.forEach((l) => { const s = document.querySelector(l.hash); if (s) observer.observe(s); });
+})();
+
+/* ============================================================
+   11. BARRE D'ACTION (téléphone) — les deux gestes utiles sous le pouce
+   Absente des pages Contact et légales ; s'efface là où la page propose
+   déjà ces actions, et quand le menu est ouvert.
+   ============================================================ */
+(() => {
+  if (!document.querySelector('.cta') || !('IntersectionObserver' in window)) return;
+  const barre = document.createElement('nav');
+  barre.className = 'barre-action';
+  barre.setAttribute('aria-label', 'Actions rapides');
+  barre.innerHTML = '<a class="btn btn--ghost" href="expertises.html#tarifs">Les tarifs</a><a class="btn btn--primary" href="contact.html">Parlons-en</a>';
+  document.body.append(barre);
+  const visibles = new Set();
+  const maj = () => barre.classList.toggle('is-visible', visibles.size === 0);
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
+    maj();
+  });
+  document.querySelectorAll('.home-hero, .page-hero, #composer, #tarifs, .cta, .footer').forEach((z) => { visibles.add(z); observer.observe(z); });
 })();
