@@ -99,7 +99,7 @@
   const normalize = (p) => (p.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
   const page = normalize(window.location.pathname);
   const current = page === 'projet-belavi' ? 'realisations' : page;
-  if (page === 'expertises') document.querySelector('.nav__trigger')?.setAttribute('aria-current', 'page');
+  if (['expertises', 'creation-site-vitrine', 'identite-de-marque', 'creation-de-contenu', 'automatisation-ia'].includes(page)) document.querySelector('.nav__trigger')?.setAttribute('aria-current', 'page');
 
   document.querySelectorAll('a.nav__link[href]').forEach((link) => {
     const href = link.getAttribute('href') || '';

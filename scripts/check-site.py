@@ -76,8 +76,24 @@ for name in ('index.html', 'expertises.html'):
     shown = set(re.findall(r'(\d+) €', re.sub(r'<[^>]+>', '', text(name))))
     if shown != set(PRIX.values()):
         issues.append(f'{name}: displayed prices {sorted(shown)} differ from {sorted(PRIX.values())}')
+# Pages d'offre : leurs prix, et ceux des trois autres offres en bas de page.
+OFFRES = {'creation-site-vitrine': ['1200'], 'identite-de-marque': ['1500'], 'creation-de-contenu': ['900'], 'automatisation-ia': ['390', '600']}
+for name, own in OFFRES.items():
+    raw = text(name + '.html')
+    shown = set(re.findall(r'(\d+) €', re.sub(r'<script.*?</script>|<[^>]+>', '', raw, flags=re.S)))
+    if not set(own) <= shown <= set(PRIX.values()):
+        issues.append(f'{name}.html: unexpected prices {sorted(shown)}')
+    data = re.findall(r'"(?:price|minPrice)": (\d+)', raw)
+    if sorted(data) != sorted(own):
+        issues.append(f'{name}.html: structured prices {data} differ from {own}')
+sitemap = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+for name, page in pages.items():
+    indexed = 'noindex' not in page.path.read_text(encoding='utf-8')
+    listed = f'https://studiobalesi.fr/{"" if name == "index.html" else name}</loc>' in sitemap
+    if indexed != listed:
+        issues.append(f'{name}: sitemap and noindex disagree')
 if len(versions) != 1 or '' in versions:
     issues.append(f'Inconsistent asset versions: {versions}')
 if issues:
     raise SystemExit('\n'.join(issues))
-print(f'{len(pages)} pages: headings, ids, local targets/fragments, images, iframe, native validation, JSON-LD, prices and cache versions OK.')
+print(f'{len(pages)} pages: headings, ids, local targets/fragments, images, iframe, native validation, JSON-LD, prices, sitemap and cache versions OK.')
