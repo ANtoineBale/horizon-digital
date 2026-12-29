@@ -116,7 +116,7 @@
 .proof--belavi    { --ratio: 2.1; --trou: 1.125rem; }    /* 600 × 1200 + 1440 × 900 */
 .proof--frega     { --ratio: 1.507; --trou: 1.125rem; }  /* 760 × 1009 + 1200 × 1594 */
 .proof--jardin    { --ratio: 1.7778; }  /* 1200 × 675 */
-.proof--portfolio { --ratio: 1.9819; }  /* 1092 × 551 */
+.proof--jeu       { --ratio: 1.6875; --trou: 2.25rem; }  /* trois fois 540 × 960 */
 .hero-proof { display: block; color: inherit; }
 .hero-proof__stage {
   container-type: size;

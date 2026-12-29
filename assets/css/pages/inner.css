@@ -411,7 +411,7 @@
 
 /* ============================================================
    PROJET (page Réalisations)
-   Un gabarit commun aux cinq projets : visuels d'un côté, récit,
+   Un gabarit commun aux six projets : visuels d'un côté, récit,
    rôle et résultat de l'autre. .project--flip inverse les côtés.
    ============================================================ */
 .project {
@@ -468,6 +468,11 @@
 .project__visuals .project__shot--wide     { aspect-ratio: 16 / 9; }  /* capture de site */
 .project__visuals .project__shot--banner   { aspect-ratio: 2.4 / 1; } /* logo en bandeau */
 .project__visuals .project__shot--globe    { aspect-ratio: 1092 / 551; } /* portfolio : le cadre a le format exact de l'image */
+
+.project__visuals .project__shot--jeu      { aspect-ratio: 1024 / 500; } /* bannière Google Play */
+.project__visuals .project__shot--ecran    { aspect-ratio: 9 / 16; }     /* captures Google Play */
+.project__trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+@media (max-width: 540px) { .project__trio { gap: 0.5rem; } }
 
 /* Belavi : le téléphone de démonstration, centré dans la colonne */
 .project__visuals--phone { justify-items: center; }
